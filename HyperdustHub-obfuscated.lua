@@ -1,3 +1,27 @@
+-- Fix for Hyperdust Hub: with "Old attack boost" on, players froze in place for each other.
+-- A bigger enemy was also made massless, then the game lost the main part its position comes with.
+do
+	local env = (getgenv and getgenv()) or _G
+	if not env.HD_FIX1 then
+		env.HD_FIX1 = true
+		local Players = game:GetService("Players")
+		local function keep(char)
+			local root = char:WaitForChild("HumanoidRootPart", 20)
+			if not root then return end
+			local function fix() if root.Massless then root.Massless = false end end
+			root:GetPropertyChangedSignal("Massless"):Connect(fix)
+			fix()
+		end
+		local function watch(pl)
+			if pl == Players.LocalPlayer then return end
+			pl.CharacterAdded:Connect(function(c) task.spawn(keep, c) end)
+			if pl.Character then task.spawn(keep, pl.Character) end
+		end
+		for _, pl in ipairs(Players:GetPlayers()) do watch(pl) end
+		Players.PlayerAdded:Connect(watch)
+	end
+end
+
 -- Discord tab for Hyperdust Hub. Not encrypted on purpose: delete this block if you do not want it.
 do
 	local LINK = "https://discord.gg/uvDR8fsbvm"
